@@ -2,6 +2,8 @@
 
 # Lead Processor
 
+**Live demo:** https://lead-processor-eight.vercel.app (AI scoring with limits; nothing is stored or sent to Airtable and Telegram)
+
 A FastAPI service that takes a landing-page enquiry by webhook and, within seconds, hands a
 sales manager something they can work with: normalised contacts, an AI-written summary of the
 enquiry and a lead score, 🔥 HOT / 🟡 WARM / ❄️ COLD. The result goes to Airtable and to
