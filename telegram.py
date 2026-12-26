@@ -29,7 +29,7 @@ def _format_message(lead: ProcessedLead) -> str:
     }.get(lead.classification, "📋")
 
     lines = [
-        f"{header_emoji} <b>New Lead — {h(lead.classification.value if hasattr(lead.classification, 'value') else lead.classification)}</b>",
+        f"{header_emoji} <b>New Lead: {h(lead.classification.value if hasattr(lead.classification, 'value') else lead.classification)}</b>",
         f"🆔 <code>{h(lead.lead_id)}</code> | {h(lead.received_at)}",
         "",
         f"👤 <b>{h(lead.name)}</b>",

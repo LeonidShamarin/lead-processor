@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lead Processor: AI scoring of website enquiries</title>
+<meta name="description" content="Live demo: an enquiry is cleaned up, summarised and scored by an AI model, and turned into a message for the manager.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%239a3412'/%3E%3Cpath d='M5 7h22L19 17v8l-6-3v-5z' fill='none' stroke='white' stroke-width='2.8' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme: light dark; --bg:#f4f6f8; --card:#fff; --ink:#15191d; --muted:#5a6672; --line:#dbe1e7; --accent:#9a3412; --on:#fff; --soft:#eaf0f6; --bad:#b42318; --ok:#067647; --warn:#8a4b08; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f1317; --card:#171c21; --ink:#e6eaee; --muted:#9aa6b2; --line:#2a323a; --accent:#fb923c; --on:#0b1116; --soft:#1d2630; --bad:#fb8b84; --ok:#4ade80; --warn:#f0b429; } }
+  * { box-sizing:border-box; } [hidden] { display:none !important; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow-wrap:anywhere; }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 20px; }
+  header { background:var(--card); border-bottom:1px solid var(--line); }
+  header .wrap { display:flex; gap:16px; align-items:center; padding-top:12px; padding-bottom:12px; flex-wrap:wrap; }
+  .brand { font-weight:700; font-size:17px; margin-right:auto; } a { color:var(--accent); }
+  h1 { font-size:clamp(23px,3.4vw,32px); line-height:1.2; margin:28px 0 10px; max-width:30ch; text-wrap:balance; }
+  h2 { font-size:17px; margin:0 0 8px; } .lead, .meta { color:var(--muted); max-width:74ch; margin:0 0 18px; } .meta { font-size:13.5px; margin:8px 0 0; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin:0 0 18px; }
+  button, select { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:inherit; cursor:pointer; }
+  button:hover:not(:disabled) { border-color:var(--accent); } button.primary { background:var(--accent); border-color:var(--accent); color:var(--on); font-weight:600; }
+  button:disabled { opacity:.55; cursor:default; } button[aria-pressed=true] { background:var(--soft); border-color:var(--accent); }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:0 0 12px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)); gap:12px; }
+  .two { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr)); gap:18px; align-items:start; }
+  label { display:block; font-size:13.5px; color:var(--muted); } input, textarea { display:block; width:100%; margin-top:3px; padding:9px 11px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); font:inherit; } textarea { min-height:90px; resize:vertical; }
+  .err { color:var(--bad); } .tag { display:inline-block; padding:2px 9px; border-radius:99px; background:var(--soft); font-size:13px; font-weight:600; }
+  .scroll { overflow-x:auto; } table { border-collapse:collapse; width:100%; } th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; } th { font-size:13px; color:var(--muted); font-weight:600; } td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  dl { display:grid; grid-template-columns:120px minmax(0,1fr); gap:6px 12px; margin:0; } dt { color:var(--muted); } dd { margin:0; }
+  .tg { background:var(--soft); border-radius:12px; padding:12px 14px; white-space:pre-line; } footer { color:var(--muted); font-size:14px; padding:6px 0 34px; }
+</style>
+</head>
+<body>
+<header><div class="wrap"><span class="brand">Lead Processor</span><a href="https://github.com/LeonidShamarin/lead-processor" target="_blank" rel="noopener" data-t="code"></a><button id="lang" type="button"></button></div></header>
+<main class="wrap">
+<h1 data-t="title"></h1><p class="lead" data-t="lead"></p>
+<div class="panel"><h2 data-t="form"></h2><div class="row" id="ex"></div>
+<form id="f"><div class="grid"><label><span data-t="name"></span><input name="name" maxlength="80" required></label><label><span data-t="email"></span><input name="email" maxlength="120" required></label><label><span data-t="phone"></span><input name="phone" maxlength="40"></label><label><span data-t="company"></span><input name="company" maxlength="120"></label><label><span data-t="employees"></span><input name="employees" maxlength="20"></label><label><span data-t="budget"></span><input name="budget" maxlength="40"></label><label><span data-t="service"></span><input name="service" maxlength="120"></label><label><span data-t="source"></span><input name="source" maxlength="60"></label></div>
+<label style="margin:12px 0"><span data-t="message"></span><textarea name="message" maxlength="1000"></textarea></label>
+<button class="primary" id="go" data-t="go"></button><p class="meta" data-t="note"></p><p class="err" id="err" role="alert"></p></form></div>
+<div class="two" id="out" hidden aria-live="polite"><section class="panel"><h2 data-t="res"></h2><dl id="res"></dl><p class="meta" id="by"></p></section><section class="panel"><h2 data-t="tgh"></h2><div class="tg" id="tg"></div><p class="meta" data-t="tgn"></p></section></div>
+</main>
+<footer class="wrap"><span data-t="foot"></span></footer>
+<script>
+const T={en:{code:'Code on GitHub',title:'A website enquiry becomes a scored lead in seconds',lead:'The service cleans up phone and budget, asks an AI model for a short summary and a HOT, WARM or COLD score, and prepares the message for the manager.',form:'Try an enquiry',name:'Name',email:'Email',phone:'Phone',company:'Company',employees:'Employees',budget:'Budget',service:'Service',source:'Source',message:'Message',go:'Process the enquiry',wait:'Processing...',note:'Please use made-up data. The demo stores nothing and sends nothing; the text goes only to the AI model.',res:'Processed lead',tgh:'What the manager gets in Telegram',tgn:'In the working version the message is sent and the lead is saved to Airtable.',score:'Score',reason:'Why',summary:'Summary',ai:'Scored by an AI model.',rules:'The model was not available, so simple rules scored this lead. A lead is never lost.',e_hour_limit:'The demo limit is 10 enquiries an hour. Please come back later.',e_day_limit:'The daily demo limit is used up. Please come back tomorrow.',e_bad_input:'Check the fields: name and email are required.',e_failed:'It did not work. Please try again.',foot:'Limits: 10 enquiries an hour per visitor, 100 a day for everyone.'},
+uk:{code:'Код на GitHub',title:'Заявка з сайту за секунди стає оціненим лідом',lead:'Сервіс приводить до ладу телефон і бюджет, просить AI-модель коротко описати заявку та оцінити її як HOT, WARM або COLD і готує повідомлення менеджеру.',form:'Спробуйте заявку',name:'Імʼя',email:'Email',phone:'Телефон',company:'Компанія',employees:'Працівників',budget:'Бюджет',service:'Послуга',source:'Джерело',message:'Повідомлення',go:'Обробити заявку',wait:'Обробляю...',note:'Вводьте вигадані дані. Демо нічого не зберігає і нікому не надсилає, текст іде лише до AI-моделі.',res:'Оброблений лід',tgh:'Що отримає менеджер у Telegram',tgn:'У робочій версії повідомлення надсилається, а лід зберігається в Airtable.',score:'Оцінка',reason:'Чому',summary:'Суть',ai:'Оцінила AI-модель.',rules:'Модель була недоступна, тож лід оцінено за простими правилами. Заявка не губиться.',e_hour_limit:'У демо можна обробити 10 заявок на годину. Спробуйте пізніше.',e_day_limit:'Денний ліміт демо вичерпано. Спробуйте завтра.',e_bad_input:'Перевірте поля: імʼя та email обовʼязкові.',e_failed:'Не вийшло. Спробуйте ще раз.',foot:'Ліміти: 10 заявок на годину для відвідувача, 100 на добу для всіх.'}};
+const $=id=>document.getElementById(id);
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+let lang=/[?&]lang=(uk|en)/.exec(location.search)?.[1]||(navigator.language?.startsWith('uk')?'uk':'en');
+const t=k=>T[lang][k]??k;
+function paint(){document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));$('lang').textContent=lang==='uk'?'English':'Українською';if(window.repaint)repaint()}
+$('lang').onclick=()=>{lang=lang==='uk'?'en':'uk';paint()};
+async function api(url,body){const r=await fetch(url,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:r.status===422?'bad_input':'failed');return d}
+const say=(e,x)=>{const k='e_'+e.message;x.textContent=T[lang][k]||t('e_failed')};
+const EX=[{name:'ivan sirko',email:'IVAN@example.com',phone:'067 123-45-67',company:'Tech of Tomorrow',employees:'50-200',budget:'15k',service:'Sales automation',source:'LinkedIn',message:'We need to connect our CRM, website and Telegram this month. The budget is approved.'},{name:'Олена',email:'olena@example.com',phone:'0501112233',company:'Кавʼярня Ранок',employees:'8',budget:'',service:'Чат-бот',source:'instagram',message:'Цікавить бот для замовлень. Скільки це приблизно коштує?'},{name:'Max',email:'max@example.com',phone:'',company:'',employees:'',budget:'',service:'',source:'google',message:'Hi, I am writing a course paper about AI. Can you tell me more?'}];
+let last;EX.forEach(x=>{const b=el('button',x.name.split(' ')[0]==='ivan'?'Ivan, 15k':x.name);b.type='button';b.onclick=()=>{for(const k in x)$('f').elements[k].value=x[k]};$('ex').append(b)});
+for(const k in EX[0])$('f').elements[k].value=EX[0][k];
+// The only tags in the message are b, i and code, added by the server; all visitor text is escaped there and set as text here.
+function tg(html){const box=$('tg');box.replaceChildren();const d=new DOMParser().parseFromString(html,'text/html');const walk=(a,b)=>a.childNodes.forEach(n=>{if(n.nodeType===3)b.append(n.data);else if(['B','I','CODE'].includes(n.tagName)){const e=el(n.tagName);walk(n,e);b.append(e)}});walk(d.body,box)}
+window.repaint=()=>{if(!last)return;const l=last.lead,dl=$('res');dl.replaceChildren();[['score',l.classification],['summary',l.ai_summary],['reason',l.classification_reason],['phone',l.phone],['budget',l.budget],['source',l.source]].forEach(([k,v])=>{if(v){dl.append(el('dt',t(k)),el('dd',v))}});$('by').textContent=t(last.by_rules?'rules':'ai');tg(last.telegram_html);$('out').hidden=false};
+$('f').onsubmit=async e=>{e.preventDefault();$('err').textContent='';$('go').disabled=true;$('go').textContent=t('wait');try{last=await api('/api/lead',Object.fromEntries(new FormData($('f'))));repaint();$('out').scrollIntoView({behavior:'smooth',block:'nearest'})}catch(x){say(x,$('err'))}$('go').disabled=false;$('go').textContent=t('go')};
+paint();
+</script>
+</body>
+</html>
