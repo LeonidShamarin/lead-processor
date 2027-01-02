@@ -171,8 +171,8 @@ This is an MVP, and here is what it deliberately leaves open:
 
 - **The webhook is not authenticated.** Anyone who knows the URL can send enquiries.
   Production needs a shared secret in a header or a signature from the form.
-- **No tests.** The most useful ones would cover the normalisation in `models.py`: it is purely
-  deterministic and nothing needs mocking.
+- **Few tests.** 11 tests (`pytest`, no network) cover the demo limits and the chain of model
+  providers. The normalisation in `models.py` is checked only partly.
 - **No retries and no queue.** If Airtable returns 500, the record is simply lost: it reaches the
   log, but nobody replays it. The next step is to queue failed records and retry them.
 - **The budget currency is lost.** `"$5,000"` and `"5000 грн"` both become `"5000"`. While all
